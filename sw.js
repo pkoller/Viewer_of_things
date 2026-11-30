@@ -1,5 +1,5 @@
 // Bump this when any cached file changes so installed copies update.
-const VERSION = 'v4';
+const VERSION = 'v5';
 const APP_CACHE = `app-${VERSION}`;
 const SHARE_CACHE = 'share-target';
 

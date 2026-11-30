@@ -1,6 +1,6 @@
 {
   "name": "Viewer of Things",
-  "short_name": "Things",
+  "short_name": "Viewer",
   "description": "Open and view STL and 3MF 3D models, offline.",
   "id": "./",
   "start_url": "./",
