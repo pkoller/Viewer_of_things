@@ -1,0 +1,24 @@
+# Viewer of Things
+
+A small installable web app (PWA) for viewing **STL** and **3MF** 3D-printing files on a phone or computer. Works offline once installed; files never leave your device.
+
+## Features
+- Open STL (binary and text) and 3MF (multiple objects and colours)
+- Rotate / zoom / pan with touch or mouse
+- Size readout in mm and triangle count
+- Wireframe, grid and colour toggles
+- Drag & drop on desktop
+
+## Opening files from other apps
+- **Android – "Share"**: in your file manager, tap *Share* on an `.stl`/`.3mf` and pick **Viewer of Things**. This works on any recent Chrome once the app is installed.
+- **"Open with"**: the app registers itself as a handler for `.stl` and `.3mf`. This works on desktop Chrome/Edge, and on Android in Chrome versions that support file handling for installed apps.
+
+## Hosting
+It's a static site with no build step. To publish on GitHub Pages: repo **Settings → Pages → Deploy from a branch**, choose the branch and `/ (root)`. Then open the Pages URL in Chrome on Android and choose **Install app** (or *Add to Home screen*).
+
+To try it locally: `python3 -m http.server` and open http://localhost:8000.
+
+When you change any file, bump `VERSION` in `sw.js` so installed copies pick up the update.
+
+## Third-party
+`vendor/three/` is [three.js](https://threejs.org) r170 (MIT licence), bundled so the app works offline.
