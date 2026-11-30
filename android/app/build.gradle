@@ -1,0 +1,64 @@
+plugins {
+    id 'com.android.application'
+}
+
+// The web app in the repository root is the whole UI; copy it into the APK's assets.
+def webRoot = rootProject.file('..')
+def webAssets = layout.buildDirectory.dir('generated/webassets')
+tasks.register('copyWebApp', Copy) {
+    from(webRoot) {
+        include 'index.html', 'style.css', 'app.js', 'threemf.js', 'manifest.webmanifest'
+        include 'icons/**', 'vendor/**'
+    }
+    into webAssets
+}
+preBuild.dependsOn 'copyWebApp'
+
+// Optional release signing: put storeFile/storePassword/keyAlias/keyPassword in keystore.properties.
+def keystorePropsFile = rootProject.file('keystore.properties')
+def keystoreProps = new Properties()
+if (keystorePropsFile.exists()) keystorePropsFile.withInputStream { keystoreProps.load(it) }
+
+android {
+    namespace 'app.viewerofthings'
+    compileSdk 35
+
+    defaultConfig {
+        applicationId 'app.viewerofthings'
+        minSdk 26
+        targetSdk 35
+        versionCode 1
+        versionName '1.0'
+    }
+
+    signingConfigs {
+        if (keystorePropsFile.exists()) {
+            release {
+                storeFile rootProject.file(keystoreProps['storeFile'])
+                storePassword keystoreProps['storePassword']
+                keyAlias keystoreProps['keyAlias']
+                keyPassword keystoreProps['keyPassword']
+            }
+        }
+    }
+
+    buildTypes {
+        release {
+            minifyEnabled false
+            if (keystorePropsFile.exists()) signingConfig signingConfigs.release
+        }
+    }
+
+    sourceSets {
+        main.assets.srcDirs += webAssets
+    }
+
+    compileOptions {
+        sourceCompatibility JavaVersion.VERSION_17
+        targetCompatibility JavaVersion.VERSION_17
+    }
+}
+
+dependencies {
+    implementation 'androidx.webkit:webkit:1.12.1'
+}

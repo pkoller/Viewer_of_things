@@ -23,3 +23,8 @@ When you change any file, bump `VERSION` in `sw.js` so installed copies pick up 
 
 ## Third-party
 `vendor/three/` is [three.js](https://threejs.org) r170 (MIT licence), bundled so the app works offline.
+
+## Android app
+`android/` wraps the same web app in a small native app (WebView, files bundled, works offline). Unlike the web app it always appears under **Open with** and **Share** for STL/3MF files.
+
+Build: install the Android SDK (platform 35), set `sdk.dir` in `android/local.properties`, then `cd android && ./gradlew assembleRelease`. Without a `keystore.properties` the release APK is unsigned; add one (storeFile, storePassword, keyAlias, keyPassword) to sign it. Use the same key for every build, or Android will refuse to update an installed copy.

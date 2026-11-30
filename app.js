@@ -400,6 +400,21 @@ installBtn.addEventListener('click', async () => {
   installBtn.hidden = true;
 });
 
-if ('serviceWorker' in navigator) {
+// Inside the Android app the files are bundled, so no service worker is needed.
+const inAndroidApp = navigator.userAgent.includes('ViewerOfThingsAndroid');
+
+// The Android app hands over files from "Open with" / "Share" through this.
+window.openFromUrl = async (url, name) => {
+  try {
+    const res = await fetch(url);
+    if (!res.ok) throw new Error(`HTTP ${res.status}`);
+    openFile(new File([await res.blob()], name || 'model'));
+  } catch (err) {
+    console.error(err);
+    toast(`Couldn't read "${name}".`);
+  }
+};
+
+if ('serviceWorker' in navigator && !inAndroidApp) {
   navigator.serviceWorker.register('sw.js').catch((err) => console.warn('SW registration failed', err));
 }
