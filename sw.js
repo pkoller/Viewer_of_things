@@ -1,5 +1,5 @@
 // Bump this when any cached file changes so installed copies update.
-const VERSION = 'v1';
+const VERSION = 'v2';
 const APP_CACHE = `app-${VERSION}`;
 const SHARE_CACHE = 'share-target';
 
@@ -16,7 +16,7 @@ const ASSETS = [
   'vendor/three/build/three.module.js',
   'vendor/three/examples/jsm/controls/OrbitControls.js',
   'vendor/three/examples/jsm/loaders/STLLoader.js',
-  'vendor/three/examples/jsm/loaders/3MFLoader.js',
+  'threemf.js',
   'vendor/three/examples/jsm/libs/fflate.module.js',
 ];
 

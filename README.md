@@ -3,7 +3,7 @@
 A small installable web app (PWA) for viewing **STL** and **3MF** 3D-printing files on a phone or computer. Works offline once installed; files never leave your device.
 
 ## Features
-- Open STL (binary and text) and 3MF (multiple objects and colours)
+- Open STL (binary and text) and 3MF (multiple objects and colours, including Bambu Studio / Orca Slicer project files)
 - Rotate / zoom / pan with touch or mouse
 - Size readout in mm and triangle count
 - Wireframe, grid and colour toggles

@@ -1,7 +1,7 @@
 import * as THREE from 'three';
 import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
 import { STLLoader } from 'three/addons/loaders/STLLoader.js';
-import { ThreeMFLoader } from 'three/addons/loaders/3MFLoader.js';
+import { parse3MF } from './threemf.js';
 
 // ---------- DOM ----------
 const $ = (sel) => document.querySelector(sel);
@@ -129,16 +129,8 @@ function loadSTL(buffer) {
 }
 
 function load3MF(buffer) {
-  const group = new ThreeMFLoader().parse(buffer);
-  let meshes = 0;
-  hasOriginalColors = true;
-  group.traverse((o) => {
-    if (!o.isMesh) return;
-    meshes++;
-    const mats = Array.isArray(o.material) ? o.material : [o.material];
-    mats.forEach((m) => { m.side = THREE.DoubleSide; });
-  });
-  if (!meshes) throw new Error('no objects found in this 3MF');
+  const { group, hasColors } = parse3MF(buffer);
+  hasOriginalColors = hasColors;
   return group;
 }
 
