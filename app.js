@@ -83,6 +83,8 @@ let colorIndex = 0;
 let wireframe = false;
 let hasOriginalColors = false;
 let currentBox = null;
+let modelInfo = '';
+let hiddenPart = null;
 
 // ---------- Loading ----------
 async function openFile(file) {
@@ -170,15 +172,22 @@ function setModel(object, name) {
     triangles += (g.index ? g.index.count : g.attributes.position.count) / 3;
   });
 
+  let partNo = 0;
+  object.traverse((o) => {
+    if (o.isMesh) o.userData.partName = o.name || `Part ${++partNo}`;
+  });
+
   fileNameEl.textContent = name;
-  fileInfoEl.textContent =
+  modelInfo =
     `${fmt(size.x)} × ${fmt(size.y)} × ${fmt(size.z)} mm · ${Math.round(triangles).toLocaleString()} triangles`;
+  updateInfo();
   document.title = `${name} – Viewer of Things`;
   document.body.classList.add('has-model');
   resetView();
 }
 
 function clearModel() {
+  hiddenPart = null;
   for (const child of [...modelRoot.children]) {
     modelRoot.remove(child);
     child.traverse((o) => {
@@ -232,6 +241,56 @@ function fmt(n) {
   return n >= 100 ? n.toFixed(0) : n >= 10 ? n.toFixed(1) : n.toFixed(2);
 }
 
+// ---------- Tap a part to hide it ----------
+// Tap a part: it disappears (and any previously hidden part comes back).
+// Tap empty space: everything is visible again.
+const raycaster = new THREE.Raycaster();
+const tapStart = new Map(); // pointerId -> {x, y, t}
+let multiTouch = false;
+
+renderer.domElement.addEventListener('pointerdown', (e) => {
+  tapStart.set(e.pointerId, { x: e.clientX, y: e.clientY, t: performance.now() });
+  if (tapStart.size > 1) multiTouch = true;
+});
+const endPointer = (e) => {
+  const start = tapStart.get(e.pointerId);
+  tapStart.delete(e.pointerId);
+  const wasMulti = multiTouch;
+  if (tapStart.size === 0) multiTouch = false;
+  if (e.type !== 'pointerup' || !start || wasMulti || e.button > 0) return;
+  const moved = Math.hypot(e.clientX - start.x, e.clientY - start.y);
+  if (moved > 6 || performance.now() - start.t > 500) return; // that was a drag, not a tap
+  handleTap(e.clientX, e.clientY);
+};
+renderer.domElement.addEventListener('pointerup', endPointer);
+renderer.domElement.addEventListener('pointercancel', endPointer);
+
+function handleTap(clientX, clientY) {
+  if (!currentBox) return;
+  const rect = renderer.domElement.getBoundingClientRect();
+  const ndc = new THREE.Vector2(
+    ((clientX - rect.left) / rect.width) * 2 - 1,
+    -((clientY - rect.top) / rect.height) * 2 + 1,
+  );
+  raycaster.setFromCamera(ndc, camera);
+  const hit = raycaster.intersectObject(modelRoot, true).find((h) => h.object.visible);
+  setHiddenPart(hit ? hit.object : null);
+}
+
+function setHiddenPart(part) {
+  if (hiddenPart) hiddenPart.visible = true;
+  hiddenPart = part;
+  if (part) part.visible = false;
+  updateInfo();
+  needsRender = true;
+}
+
+function updateInfo() {
+  fileInfoEl.textContent = hiddenPart
+    ? `Hidden: ${hiddenPart.userData.partName} · tap empty space to show`
+    : modelInfo;
+}
+
 // ---------- UI ----------
 const gridButton = () => document.querySelector('[data-action="grid"]');
 
@@ -243,6 +302,7 @@ document.addEventListener('click', (e) => {
       fileInput.click();
       break;
     case 'reset':
+      setHiddenPart(null);
       resetView();
       break;
     case 'wireframe':

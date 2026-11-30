@@ -6,6 +6,7 @@ A small installable web app (PWA) for viewing **STL** and **3MF** 3D-printing fi
 - Open STL (binary and text) and 3MF (multiple objects and colours, including Bambu Studio / Orca Slicer project files)
 - Rotate / zoom / pan with touch or mouse
 - Size readout in mm and triangle count
+- Tap a part to hide it (tap another to swap, tap empty space to show all) — handy for looking inside assemblies
 - Wireframe, grid and colour toggles
 - Drag & drop on desktop
 
