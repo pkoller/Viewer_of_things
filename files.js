@@ -119,6 +119,7 @@ export function initFileBrowser({ openFile, toast }) {
   if (!provider) return; // e.g. Chrome on Android without the app: no folder access
 
   filesBtn.hidden = false;
+  document.getElementById('empty-files').hidden = false;
   const wide = matchMedia('(min-width: 900px)');
   const expanded = new Set(readJSON('viewer-expanded', []));
   let selectedKey = null;
