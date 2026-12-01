@@ -7,7 +7,8 @@ def webRoot = rootProject.file('..')
 def webAssets = layout.buildDirectory.dir('generated/webassets')
 tasks.register('copyWebApp', Copy) {
     from(webRoot) {
-        include 'index.html', 'style.css', 'app.js', 'threemf.js', 'manifest.webmanifest'
+        include 'index.html', 'style.css', '*.js', 'manifest.webmanifest'
+        exclude 'sw.js'
         include 'icons/**', 'vendor/**'
     }
     into webAssets
@@ -27,8 +28,8 @@ android {
         applicationId 'app.viewerofthings'
         minSdk 26
         targetSdk 35
-        versionCode 2
-        versionName '1.1'
+        versionCode 3
+        versionName '1.2'
     }
 
     signingConfigs {

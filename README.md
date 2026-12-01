@@ -7,6 +7,7 @@ A small installable web app (PWA) for viewing **STL** and **3MF** 3D-printing fi
 - Rotate / zoom / pan with touch or mouse
 - Size readout in mm and triangle count
 - Tap a part to hide it (tap another to swap, tap empty space to show all) — handy for looking inside assemblies
+- File panel: add folders, browse them as a tree with preview thumbnails (Android app, desktop Chrome/Edge)
 - Wireframe, grid and colour toggles
 - Drag & drop on desktop
 

@@ -1,7 +1,7 @@
 import * as THREE from 'three';
 import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
-import { STLLoader } from 'three/addons/loaders/STLLoader.js';
-import { parse3MF } from './threemf.js';
+import { parseModel, disposeObject } from './models.js';
+import { initFileBrowser } from './files.js';
 
 // ---------- DOM ----------
 const $ = (sel) => document.querySelector(sel);
@@ -14,9 +14,7 @@ const toastEl = $('#toast');
 const installBtn = $('#install-btn');
 
 // ---------- Scene ----------
-// 3D-printing files use millimetres with Z pointing up, so the whole scene is Z-up.
-THREE.Object3D.DEFAULT_UP.set(0, 0, 1);
-
+// (models.js makes the scene Z-up, as 3D-printing files are.)
 const renderer = new THREE.WebGLRenderer({ antialias: true, alpha: true });
 renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
 viewportEl.appendChild(renderer.domElement);
@@ -55,7 +53,8 @@ function resize() {
   camera.updateProjectionMatrix();
   needsRender = true;
 }
-window.addEventListener('resize', resize);
+// The viewport changes size with the window and when the file panel opens on wide screens.
+new ResizeObserver(resize).observe(viewportEl);
 resize();
 
 renderer.setAnimationLoop(() => {
@@ -91,9 +90,8 @@ async function openFile(file) {
   if (!file) return;
   showLoading(true);
   try {
-    const buffer = await file.arrayBuffer();
-    const kind = detectKind(file.name, buffer);
-    const object = kind === '3mf' ? load3MF(buffer) : loadSTL(buffer);
+    const { object, hasColors } = parseModel(await file.arrayBuffer(), file.name);
+    hasOriginalColors = hasColors;
     setModel(object, file.name);
   } catch (err) {
     console.error(err);
@@ -101,39 +99,6 @@ async function openFile(file) {
   } finally {
     showLoading(false);
   }
-}
-
-function detectKind(name, buffer) {
-  const ext = (name.split('.').pop() || '').toLowerCase();
-  if (ext === '3mf') return '3mf';
-  if (ext === 'stl') return 'stl';
-  // Unknown name (e.g. shared without one): 3MF files are ZIPs, which start with "PK".
-  const head = new Uint8Array(buffer, 0, Math.min(2, buffer.byteLength));
-  return head[0] === 0x50 && head[1] === 0x4b ? '3mf' : 'stl';
-}
-
-function loadSTL(buffer) {
-  const geometry = new STLLoader().parse(buffer);
-  if (!geometry.attributes.position || geometry.attributes.position.count === 0) {
-    throw new Error('no triangles found');
-  }
-  // Some exporters write zero normals; recompute so lighting always works.
-  geometry.computeVertexNormals();
-  const material = new THREE.MeshStandardMaterial({
-    color: geometry.hasColors ? 0xffffff : 0xe8590c,
-    vertexColors: !!geometry.hasColors,
-    roughness: 0.55,
-    metalness: 0.05,
-    side: THREE.DoubleSide,
-  });
-  hasOriginalColors = !!geometry.hasColors;
-  return new THREE.Mesh(geometry, material);
-}
-
-function load3MF(buffer) {
-  const { group, hasColors } = parse3MF(buffer);
-  hasOriginalColors = hasColors;
-  return group;
 }
 
 function setModel(object, name) {
@@ -190,12 +155,7 @@ function clearModel() {
   hiddenPart = null;
   for (const child of [...modelRoot.children]) {
     modelRoot.remove(child);
-    child.traverse((o) => {
-      if (!o.isMesh) return;
-      o.geometry.dispose();
-      const mats = new Set([o.material, o.userData.originalMaterial].flat());
-      mats.forEach((m) => m && m.dispose());
-    });
+    disposeObject(child);
   }
 }
 
@@ -414,6 +374,8 @@ window.openFromUrl = async (url, name) => {
     toast(`Couldn't read "${name}".`);
   }
 };
+
+initFileBrowser({ openFile, toast });
 
 if ('serviceWorker' in navigator && !inAndroidApp) {
   navigator.serviceWorker.register('sw.js').catch((err) => console.warn('SW registration failed', err));
